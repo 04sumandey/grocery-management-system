@@ -21,4 +21,9 @@ public class UserDbRepoImpl implements UserDbRepo {
         UserModel savedUser = userJpaRepository.save(userModel);
         return userMapper.toUserBo(savedUser);
     }
+
+    @Override
+    public boolean usernameExists(String username) {
+        return userJpaRepository.existsByUsername(username);
+    }
 }

@@ -11,26 +11,50 @@ import java.util.concurrent.TimeUnit;
 @Repository
 public class UserRedisRepoImpl implements UserRedisRepo {
     private final StringRedisTemplate redisTemplate;
-    final String redisKeyUsername="user:username";
+    final String redisKeyUsername = "user:username";
     final String redisKeyDelimiter = ":";
-    public String getSessionIdForUsername(String username){
+
+    public String getSessionIdForUsername(String username) {
         String key = getKeyForUsername(username);
         return redisTemplate.opsForValue().get(key);
     }
 
-    public boolean registerUsernameForSession(String username, String sessionId, int ttlInSec){
+    public boolean registerUsernameForSession(String username, String sessionId, int ttlInSec) {
         String key = getKeyForUsername(username);
         Boolean wasSet = redisTemplate.opsForValue().setIfAbsent(key, sessionId, ttlInSec, TimeUnit.SECONDS);
-        // redisTemplate.opsForValue().set(reservationKey, username, expirationTime, TimeUnit.SECONDS);
+        // redisTemplate.opsForValue().set(reservationKey, username, expirationTime,
+        // TimeUnit.SECONDS);
         return wasSet != null && wasSet;
     }
 
-    public void cleanUsername(String username){
+    public void cleanUsername(String username) {
         String key = getKeyForUsername(username);
         redisTemplate.delete(key);
     }
 
-    private String getKeyForUsername(String username){
+    private String getKeyForUsername(String username) {
         return redisKeyUsername + redisKeyDelimiter + username;
+    }
+
+    @Override
+    public String getUsernameForSession(String sessionId) {
+        String key = getKeyForSession(sessionId);
+        return redisTemplate.opsForValue().get(key);
+    }
+
+    @Override
+    public void registerSessionToUsername(String sessionId, String username, int ttlInSec) {
+        String key = getKeyForSession(sessionId);
+        redisTemplate.opsForValue().set(key, username, ttlInSec, TimeUnit.SECONDS);
+    }
+
+    @Override
+    public void cleanSession(String sessionId) {
+        String key = getKeyForSession(sessionId);
+        redisTemplate.delete(key);
+    }
+
+    private String getKeyForSession(String sessionId) {
+        return "user:session" + redisKeyDelimiter + sessionId;
     }
 }

@@ -5,4 +5,6 @@ import org.springframework.stereotype.Service;
 @Service
 public interface UserDbRepo {
     UserBo createUser(UserBo user);
+
+    boolean usernameExists(String username);
 }
