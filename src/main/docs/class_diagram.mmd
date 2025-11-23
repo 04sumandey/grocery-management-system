@@ -1,0 +1,52 @@
+---
+config:
+  theme: base
+---
+classDiagram
+    class Item {
+      +name: string
+      +description: string
+      +quantity: int
+      --
+      +registerItem()
+      +updateQuantity(delta)
+      +softDelete()
+      +blockItem()
+      +getDetails()
+      +getQuantity()
+      +generateDailyReport()
+    }
+    class Category {
+      +name: string
+      +description: string
+      --
+      +addCategory()
+      +removeCategory()
+      +updateCategory()
+      +getAll()
+      +getByName(name)
+    }
+    class User {
+      +fname: string
+      +lname: string
+      +email: string
+      +phone: string
+      --
+      +onboardUser()
+      +activate()
+      +deactivate()
+      +deleteUser()
+    }
+    class Cart {
+      +items: Item[]
+      +billingAmount: number
+      --
+      +addItem(item, qty)
+      +removeItem(item)
+      +listItems()
+      +calculateBilling()
+    }
+    Item --> Category : belongsTo
+    Cart o-- Item : contains
+    User "1" -- "0..*" Cart : owns
+    Category "1" -- "0..*" Item : has

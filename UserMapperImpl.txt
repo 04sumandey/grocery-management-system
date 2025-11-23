@@ -1,0 +1,50 @@
+package com._sumandey.grocery_management_system.infrastructure.repositories.userRepo;
+
+import com._sumandey.grocery_management_system.domain.user.UserBo;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2025-11-23T12:08:58+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 23.0.2 (Homebrew)"
+)
+@Component
+public class UserMapperImpl implements UserMapper {
+
+    @Override
+    public UserModel toUserModel(UserBo userBo) {
+        if ( userBo == null ) {
+            return null;
+        }
+
+        UserModel.UserModelBuilder userModel = UserModel.builder();
+
+        userModel.id( userBo.getId() );
+        userModel.username( userBo.getUsername() );
+        userModel.password( userBo.getPassword() );
+        userModel.email( userBo.getEmail() );
+        userModel.firstName( userBo.getFirstName() );
+        userModel.lastName( userBo.getLastName() );
+
+        return userModel.build();
+    }
+
+    @Override
+    public UserBo toUserBo(UserModel userModel) {
+        if ( userModel == null ) {
+            return null;
+        }
+
+        UserBo userBo = new UserBo();
+
+        userBo.setId( userModel.getId() );
+        userBo.setUsername( userModel.getUsername() );
+        userBo.setPassword( userModel.getPassword() );
+        userBo.setEmail( userModel.getEmail() );
+        userBo.setFirstName( userModel.getFirstName() );
+        userBo.setLastName( userModel.getLastName() );
+
+        return userBo;
+    }
+}

@@ -1,0 +1,39 @@
+---
+config:
+  theme: redux-color
+---
+sequenceDiagram
+    participant Client
+    participant API
+    participant Redis
+    participant DB
+
+    Client->>API: POST /api/users/check-username {user_name, session_id}
+    API->>Redis: GET username:reserved:user_name
+    alt not reserved
+        API->>Redis: Atomic LUA (release old + reserve new)
+        Redis-->>API: success + reservation_id
+        API-->>Client: 200 {available:true, reservation_id, expires_at}
+    else reserved
+        Redis-->>API: reserved
+        API-->>Client: 200 {available:false}
+    end
+
+    note over Client,API: User submits signup with reservation
+
+    Client->>API: POST /api/users/signup {session_id, reservation_id, user_name, password, ...}
+    API->>Redis: GET session:<session_id>:reserved_username
+    API->>Redis: GET username:reserved:user_name
+    alt reservation valid
+        API->>DB: INSERT INTO users (...)
+        alt insert success
+            DB-->>API: success
+            API->>Redis: DEL reservation keys
+            API-->>Client: 201 {user_id, user_name}
+        else unique_conflict
+            DB-->>API: duplicate
+            API-->>Client: 409 Conflict
+        end
+    else invalid or expired
+        API-->>Client: 410 Gone
+    end

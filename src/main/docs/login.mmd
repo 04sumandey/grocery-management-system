@@ -1,0 +1,21 @@
+---
+config:
+  theme: redux-color
+---
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+    participant Auth
+
+    Client->>API: POST /api/auth/login {user_name, password}
+    API->>DB: SELECT id, password_hash WHERE user_name=?
+    DB-->>API: user row
+    API->>API: verify password
+    alt valid
+        API->>Auth: generate JWT
+        Auth-->>API: token
+        API-->>Client: 200 {access_token, expires_in}
+    else invalid
+        API-->>Client: 401 Unauthorized
+    end
